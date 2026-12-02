@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AllToolsHub — All Your Tools. One Place.</title>
+  <meta name="description" content="Free, fast, privacy-first online tools for PDF, Images, Text, and Calculators. Processed 100% in your browser." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              blue: '#2563EB',
+              purple: '#7C3AED',
+              indigo: '#4F46E5',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .gradient-text {
+      background: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gradient-bg {
+      background: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+    }
+    .drop-zone-active {
+      border-color: #4F46E5 !important;
+      background-color: #EEF2FF !important;
+    }
+    /* Styled preview for Word to PDF */
+    .docx-preview h1 { font-size: 1.75rem; font-weight: 700; margin: 0.75em 0 0.4em; color: #111827; }
+    .docx-preview h2 { font-size: 1.4rem; font-weight: 700; margin: 0.7em 0 0.35em; color: #1f2937; }
+    .docx-preview h3 { font-size: 1.15rem; font-weight: 600; margin: 0.6em 0 0.3em; color: #374151; }
+    .docx-preview p { margin: 0.5em 0; line-height: 1.6; color: #1f2937; }
+    .docx-preview ul { list-style-type: disc; padding-left: 1.5rem; margin: 0.5em 0; }
+    .docx-preview ol { list-style-type: decimal; padding-left: 1.5rem; margin: 0.5em 0; }
+    .docx-preview table { width: 100%; border-collapse: collapse; margin: 0.75em 0; }
+    .docx-preview th, .docx-preview td { border: 1px solid #d1d5db; padding: 6px 10px; text-align: left; }
+    .docx-preview img { max-width: 100%; height: auto; margin: 0.5em 0; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-white text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-4">
+        <!-- Brand Logo -->
+        <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="w-9 h-9 rounded-xl gradient-bg flex items-center justify-center text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+          </div>
+          <div>
+            <span class="font-extrabold text-xl tracking-tight text-slate-900">AllTools<span class="gradient-text">Hub</span></span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600">
+          <button onclick="jumpToCategory('pdf')" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-blue-600 transition-colors">PDF Tools</button>
+          <button onclick="jumpToCategory('image')" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-purple-600 transition-colors">Image Tools</button>
+          <button onclick="jumpToCategory('text')" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-indigo-600 transition-colors">Text Tools</button>
+          <button onclick="jumpToCategory('calculator')" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-blue-600 transition-colors">Calculators</button>
+        </nav>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2">
+          <button onclick="focusSearch()" class="hidden sm:flex items-center gap-2 text-xs text-slate-500 bg-slate-100 hover:bg-slate-200/70 px-3 py-1.5 rounded-lg border border-slate-200 transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <span>Quick Find</span>
+            <kbd class="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-[10px] font-semibold text-slate-400">/</kbd>
+          </button>
+          <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle Menu" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div id="mobile-menu" class="hidden md:hidden pb-4 pt-2 border-t border-slate-100 space-y-1">
+        <button onclick="jumpToCategory('pdf'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">PDF Tools</button>
+        <button onclick="jumpToCategory('image'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Image Tools</button>
+        <button onclick="jumpToCategory('text'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Text Tools</button>
+        <button onclick="jumpToCategory('calculator'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Calculators</button>
+        <div class="border-t border-slate-100 pt-2 mt-2 flex flex-wrap gap-3 px-3 text-xs text-slate-500">
+          <a href="#about" onclick="navigateTo('about'); toggleMobileMenu(); return false;">About Us</a>
+          <a href="#contact" onclick="navigateTo('contact'); toggleMobileMenu(); return false;">Contact</a>
+          <a href="#privacy" onclick="navigateTo('privacy'); toggleMobileMenu(); return false;">Privacy</a>
+          <a href="#terms" onclick="navigateTo('terms'); toggleMobileMenu(); return false;">Terms</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-main" class="flex-1">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-50 border-t border-slate-200 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="md:col-span-1">
+          <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center gap-2 mb-3">
+            <div class="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center text-white">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+              </svg>
+            </div>
+            <span class="font-bold text-lg text-slate-900">AllTools<span class="gradient-text">Hub</span></span>
+          </a>
+          <p class="text-sm text-slate-500 leading-relaxed mb-3">
+            All Your Tools. One Place. Fast, free, and private utilities running directly inside your web browser.
+          </p>
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            100% Client-Side Privacy
+          </span>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">PDF & Image</h3>
+          <ul class="space-y-2 text-sm text-slate-600">
+            <li><a href="#word-to-pdf" onclick="navigateTo('word-to-pdf'); return false;" class="hover:text-blue-600">Word to PDF</a></li>
+            <li><a href="#merge-pdf" onclick="navigateTo('merge-pdf'); return false;" class="hover:text-blue-600">Merge PDF</a></li>
+            <li><a href="#compress-pdf" onclick="navigateTo('compress-pdf'); return false;" class="hover:text-blue-600">Compress PDF</a></li>
+            <li><a href="#image-compressor" onclick="navigateTo('image-compressor'); return false;" class="hover:text-purple-600">Image Compressor</a></li>
+            <li><a href="#photo-kb-reducer" onclick="navigateTo('photo-kb-reducer'); return false;" class="hover:text-purple-600">Photo KB Reducer</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">Text & Calculators</h3>
+          <ul class="space-y-2 text-sm text-slate-600">
+            <li><a href="#word-counter" onclick="navigateTo('word-counter'); return false;" class="hover:text-indigo-600">Word Counter</a></li>
+            <li><a href="#case-converter" onclick="navigateTo('case-converter'); return false;" class="hover:text-indigo-600">Case Converter</a></li>
+            <li><a href="#age-calculator" onclick="navigateTo('age-calculator'); return false;" class="hover:text-blue-600">Age Calculator</a></li>
+            <li><a href="#percentage-calculator" onclick="navigateTo('percentage-calculator'); return false;" class="hover:text-blue-600">Percentage Calculator</a></li>
+            <li><a href="#gst-calculator" onclick="navigateTo('gst-calculator'); return false;" class="hover:text-blue-600">GST Calculator</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">Company & Legal</h3>
+          <ul class="space-y-2 text-sm text-slate-600">
+            <li><a href="#about" onclick="navigateTo('about'); return false;" class="hover:text-blue-600">About Us</a></li>
+            <li><a href="#contact" onclick="navigateTo('contact'); return false;" class="hover:text-blue-600">Contact Us</a></li>
+            <li><a href="#privacy" onclick="navigateTo('privacy'); return false;" class="hover:text-blue-600">Privacy Policy</a></li>
+            <li><a href="#terms" onclick="navigateTo('terms'); return false;" class="hover:text-blue-600">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-200 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>&copy; <span id="footer-year"></span> AllToolsHub. All rights reserved.</p>
+        <p>Built for speed, simplicity, and complete browser privacy.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-200">
+    <div class="bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+      <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      <span id="toast-msg">Done!</span>
+    </div>
+  </div>
+
+<script>
+// ============================================================================
+// 1. REGISTRY, ICONS & LAZY LIBRARY LOADER
+// ============================================================================
+document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+const CATEGORIES = [
+  { id: 'pdf', name: 'PDF Tools', color: 'blue', badge: 'bg-blue-50 text-blue-700 border-blue-200', iconBg: 'bg-blue-50 text-blue-600', desc: 'Convert, merge, split, and compress PDF documents locally.' },
+  { id: 'image', name: 'Image Tools', color: 'purple', badge: 'bg-purple-50 text-purple-700 border-purple-200', iconBg: 'bg-purple-50 text-purple-600', desc: 'Convert formats, resize dimensions, and compress photos to exact KB.' },
+  { id: 'text', name: 'Text Tools', color: 'indigo', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', iconBg: 'bg-indigo-50 text-indigo-600', desc: 'Count words, analyze characters, and convert text casing instantly.' },
+  { id: 'calculator', name: 'Calculators', color: 'sky', badge: 'bg-sky-50 text-sky-700 border-sky-200', iconBg: 'bg-sky-50 text-sky-600', desc: 'Fast calculators for age, percentages, and GST tax breakdowns.' }
+];
+
+const TOOLS = [
+  // PDF Tools
+  { id: 'word-to-pdf', cat: 'pdf', name: 'Word to PDF', desc: 'Convert .docx Word documents into clean PDF files in your browser.', keywords: 'doc docx document convert' },
+  { id: 'image-to-pdf', cat: 'pdf', name: 'Image to PDF', desc: 'Combine JPG, PNG, or WebP images into a multi-page PDF document.', keywords: 'jpg png photo picture' },
+  { id: 'pdf-to-jpg', cat: 'pdf', name: 'PDF to JPG', desc: 'Render PDF pages into high-resolution JPG images or download as ZIP.', keywords: 'extract pages image convert' },
+  { id: 'merge-pdf', cat: 'pdf', name: 'Merge PDF', desc: 'Combine multiple PDF files into a single document in any order.', keywords: 'combine join append' },
+  { id: 'split-pdf', cat: 'pdf', name: 'Split PDF', desc: 'Extract specific page ranges or split every page into separate PDFs.', keywords: 'extract separate pages cut' },
+  { id: 'compress-pdf', cat: 'pdf', name: 'Compress PDF', desc: 'Reduce PDF file size with adjustable quality presets.', keywords: 'shrink reduce size optimize' },
+
+  // Image Tools
+  { id: 'jpg-to-png', cat: 'image', name: 'JPG to PNG', desc: 'Convert JPEG images to lossless PNG format with instant download.', keywords: 'jpeg format convert' },
+  { id: 'png-to-jpg', cat: 'image', name: 'PNG to JPG', desc: 'Convert PNG to compact JPG with customizable background & quality.', keywords: 'jpeg format transparent background' },
+  { id: 'image-compressor', cat: 'image', name: 'Image Compressor', desc: 'Shrink JPG, PNG, and WebP file sizes while preserving visual quality.', keywords: 'optimize reduce shrink photo' },
+  { id: 'image-resizer', cat: 'image', name: 'Image Resizer', desc: 'Resize images by pixels or percentage with aspect ratio lock.', keywords: 'dimensions width height scale' },
+  { id: 'photo-kb-reducer', cat: 'image', name: 'Photo KB Reducer', desc: 'Compress photos to an exact target KB size (e.g., 20KB, 50KB, 100KB).', keywords: 'target size kb exam form passport' },
+
+  // Text Tools
+  { id: 'word-counter', cat: 'text', name: 'Word Counter', desc: 'Count words, sentences, paragraphs, reading time, and top keywords.', keywords: 'essay article reading time' },
+  { id: 'character-counter', cat: 'text', name: 'Character Counter', desc: 'Track characters with/without spaces and social media length limits.', keywords: 'length twitter sms meta' },
+  { id: 'case-converter', cat: 'text', name: 'Case Converter', desc: 'Switch between UPPERCASE, lowercase, Title Case, camelCase & more.', keywords: 'capitalize format text' },
+
+  // Calculators
+  { id: 'age-calculator', cat: 'calculator', name: 'Age Calculator', desc: 'Find exact age in years, months, days, and next birthday countdown.', keywords: 'dob birthday date' },
+  { id: 'percentage-calculator', cat: 'calculator', name: 'Percentage Calculator', desc: 'Calculate percentages, % of a number, and % increase or decrease.', keywords: 'percent ratio discount' },
+  { id: 'gst-calculator', cat: 'calculator', name: 'GST Calculator', desc: 'Compute Exclusive or Inclusive GST with CGST/SGST & IGST splits.', keywords: 'tax india cgst sgst igst' }
+];
+
+function getToolIcon(cat) {
+  if (cat === 'pdf') return `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-6 4h4"/></svg>`;
+  if (cat === 'image') return `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 21"/></svg>`;
+  if (cat === 'text') return `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h14"/></svg>`;
+  return `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 6h8M8 10h2m4 0h2M8 14h2m4 0h2M8 18h2m4 0h2"/></svg>`;
+}
+
+const LIB_URLS = {
+  pdfLib: 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',
+  pdfJs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+  pdfJsWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+  mammoth: 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.0/mammoth.browser.min.js',
+  html2pdf: 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',
+  jszip: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
+};
+
+const loadedScripts = {};
+function loadScript(url) {
+  if (loadedScripts[url]) return loadedScripts[url];
+  loadedScripts[url] = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = url;
+    s.async = true;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('Failed to load library: ' + url));
+    document.head.appendChild(s);
+  });
+  return loadedScripts[url];
+}
+
+async function ensurePdfJs() {
+  await loadScript(LIB_URLS.pdfJs);
+  const lib = window.pdfjsLib || window['pdfjs-dist/build/pdf'];
+  lib.GlobalWorkerOptions.workerSrc = LIB_URLS.pdfJsWorker;
+  return lib;
+}
+
+// ============================================================================
+// 2. UTILITIES
+// ============================================================================
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+}
+
+function formatBytes(bytes) {
+  if (bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+
+function setupDropZone(zoneId, inputId, onFiles) {
+  const zone = document.getElementById(zoneId);
+  const input = document.getElementById(inputId);
+  if (!zone || !input) return;
+
+  zone.addEventListener('click', () => input.click());
+  input.addEventListener('change', (e) => {
+    if (e.target.files && e.target.files.length) {
+      onFiles(Array.from(e.target.files));
+      input.value = '';
+    }
+  });
+  ['dragenter', 'dragover'].forEach(ev => {
+    zone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      zone.classList.add('drop-zone-active');
+    });
+  });
+  ['dragleave', 'drop'].forEach(ev => {
+    zone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      zone.classList.remove('drop-zone-active');
+    });
+  });
+  zone.addEventListener('drop', (e) => {
+    if (e.dataTransfer.files && e.dataTransfer.files.length) {
+      onFiles(Array.from(e.dataTransfer.files));
+    }
+  });
+}
+
+function loadImageElement(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Invalid image file.')); };
+    img.src = url;
+  });
+}
+
+function canvasToBlob(canvas, type, quality) {
+  return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+}
+
+// ============================================================================
+// 3. STATE & ROUTER
+// ============================================================================
+let currentSearch = '';
+let currentCategory = 'all';
+
+function toggleMobileMenu() {
+  document.getElementById('mobile-menu').classList.toggle('hidden');
+}
+
+function focusSearch() {
+  if ((window.location.hash || '#home') !== '#home') {
+    navigateTo('home');
+  }
+  setTimeout(() => {
+    const inp = document.getElementById('home-search');
+    if (inp) { inp.focus(); inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  }, 50);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+    e.preventDefault();
+    focusSearch();
+  }
+});
+
+function jumpToCategory(catId) {
+  currentCategory = catId;
+  currentSearch = '';
+  navigateTo('home');
+  setTimeout(() => {
+    const el = document.getElementById('tools-section');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }, 60);
+}
+
+function navigateTo(route) {
+  const targetHash = '#' + route;
+  if (window.location.hash !== targetHash) {
+    window.location.hash = targetHash;
+  } else {
+    renderRoute();
+  }
+}
+
+window.addEventListener('hashchange', renderRoute);
+
+function renderRoute() {
+  const hash = (window.location.hash || '#home').replace('#', '') || 'home';
+  window.scrollTo({ top: 0, behavior: 'instant' });
+
+  if (hash === 'home') {
+    renderHome();
+    return;
+  }
+  if (['about', 'contact', 'privacy', 'terms'].includes(hash)) {
+    renderStaticPage(hash);
+    return;
+  }
+  const tool = TOOLS.find(t => t.id === hash);
+  if (tool) {
+    renderToolView(tool);
+  } else {
+    renderHome();
+  }
+}
+
+// ============================================================================
+// 4. HOMEPAGE RENDERER
+// ============================================================================
+function renderHome() {
+  const main = document.getElementById('app-main');
+  main.innerHTML = `
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-blue-50/70 via-purple-50/40 to-white pt-12 pb-10 sm:pt-16 sm:pb-14">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center animate-fade-in">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-indigo-100 shadow-sm text-xs font-semibold text-indigo-700 mb-5">
+          <span class="w-2 h-2 rounded-full gradient-bg"></span>
+          17 Free Online Tools • 100% Browser-Based • No Sign-Up
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 mb-4">
+          All Your Tools. <span class="gradient-text">One Place.</span>
+        </h1>
+
+        <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto mb-8">
+          Convert PDFs, compress images to exact KB, analyze text, and run daily calculations—instantly and privately inside your browser.
+        </p>
+
+        <!-- Search Bar -->
+        <div class="max-w-2xl mx-auto relative mb-6">
+          <div class="relative flex items-center">
+            <svg class="w-5 h-5 text-slate-400 absolute left-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input
+              id="home-search"
+              type="text"
+              value="${escapeHtml(currentSearch)}"
+              placeholder="Search tools (e.g., Merge PDF, Photo KB Reducer, GST, Word Counter)..."
+              class="w-full pl-12 pr-12 py-4 rounded-2xl bg-white border border-slate-200 shadow-lg shadow-indigo-500/5 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 text-sm sm:text-base transition-all"
+            />
+            <button id="clear-search-btn" onclick="clearSearch()" class="${currentSearch ? '' : 'hidden'} absolute right-4 text-slate-400 hover:text-slate-600 p-1">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Popular Chips -->
+        <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span class="text-slate-400 font-medium mr-1">Popular:</span>
+          <button onclick="navigateTo('merge-pdf')" class="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 text-slate-600 transition-colors">Merge PDF</button>
+          <button onclick="navigateTo('photo-kb-reducer')" class="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-purple-400 hover:text-purple-600 text-slate-600 transition-colors">Photo KB Reducer</button>
+          <button onclick="navigateTo('word-counter')" class="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-indigo-400 hover:text-indigo-600 text-slate-600 transition-colors">Word Counter</button>
+          <button onclick="navigateTo('gst-calculator')" class="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 text-slate-600 transition-colors">GST Calculator</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tools Catalog Section -->
+    <section id="tools-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Category Tabs -->
+      <div class="flex items-center justify-between flex-wrap gap-4 mb-8">
+        <div class="flex flex-wrap items-center gap-2" id="category-tabs">
+          <button onclick="setCategory('all')" class="cat-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all ${currentCategory === 'all' ? 'gradient-bg text-white shadow-md shadow-indigo-500/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">All Tools (${TOOLS.length})</button>
+          ${CATEGORIES.map(c => {
+            const count = TOOLS.filter(t => t.cat === c.id).length;
+            const active = currentCategory === c.id;
+            return `<button onclick="setCategory('${c.id}')" class="cat-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all ${active ? 'gradient-bg text-white shadow-md shadow-indigo-500/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${c.name} (${count})</button>`;
+          }).join('')}
+        </div>
+        <div id="results-count" class="text-sm text-slate-500 font-medium"></div>
+      </div>
+
+      <!-- Tool Grid Container -->
+      <div id="tools-grid-container"></div>
+    </section>
+
+    <!-- Trust / Privacy Strip -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+      <div class="rounded-3xl bg-gradient-to-r from-blue-600 to-purple-600 p-8 sm:p-10 text-white shadow-xl shadow-indigo-500/10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+          <div class="md:col-span-2">
+            <h2 class="text-2xl sm:text-3xl font-bold mb-2">Your Files Stay On Your Device</h2>
+            <p class="text-blue-100 text-sm sm:text-base leading-relaxed">
+              Unlike traditional online converters, AllToolsHub processes your PDFs, images, and text directly in your browser using client-side Web APIs. Nothing is uploaded to external servers.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15">
+              <div class="text-2xl font-extrabold">0</div>
+              <div class="text-xs text-blue-100 mt-1">Server Uploads</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15">
+              <div class="text-2xl font-extrabold">100%</div>
+              <div class="text-xs text-blue-100 mt-1">Free & Instant</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+
+  const searchInp = document.getElementById('home-search');
+  searchInp.addEventListener('input', (e) => {
+    currentSearch = e.target.value;
+    document.getElementById('clear-search-btn').classList.toggle('hidden', !currentSearch);
+    renderToolsGrid();
+  });
+
+  renderToolsGrid();
+}
+
+function clearSearch() {
+  currentSearch = '';
+  const inp = document.getElementById('home-search');
+  if (inp) inp.value = '';
+  const btn = document.getElementById('clear-search-btn');
+  if (btn) btn.classList.add('hidden');
+  renderToolsGrid();
+}
+
+function setCategory(cat) {
+  currentCategory = cat;
+  renderHome();
+}
+
+function renderToolsGrid() {
+  const container = document.getElementById('tools-grid-container');
+  const countEl = document.getElementById('results-count');
+  if (!container) return;
+
+  const q = currentSearch.trim().toLowerCase();
+  const filtered = TOOLS.filter(t => {
+    const matchCat = currentCategory === 'all' || t.cat === currentCategory;
+    const matchQ = !q || t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.keywords.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  countEl.textContent = `Showing ${filtered.length} tool${filtered.length === 1 ? '' : 's'}`;
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="text-center py-16 bg-slate-50 rounded-3xl border border-slate-200">
+        <div class="w-12 h-12 rounded-2xl bg-slate-200/70 text-slate-500 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 mb-1">No matching tools found</h3>
+        <p class="text-sm text-slate-500 mb-4">Try searching for "PDF", "JPG", "Counter", or "GST".</p>
+        <button onclick="clearSearch(); setCategory('all');" class="px-4 py-2 rounded-xl gradient-bg text-white text-sm font-semibold">Reset Filters</button>
+      </div>
+    `;
+    return;
+  }
+
+  // Group by category when showing all without search
+  if (currentCategory === 'all' && !q) {
+    container.innerHTML = CATEGORIES.map(cat => {
+      const catTools = filtered.filter(t => t.cat === cat.id);
+      return `
+        <div class="mb-12 last:mb-0">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">${cat.name}</h2>
+              <p class="text-sm text-slate-500">${cat.desc}</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${catTools.map(t => toolCardHtml(t, cat)).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+  } else {
+    container.innerHTML = `
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        ${filtered.map(t => {
+          const cat = CATEGORIES.find(c => c.id === t.cat);
+          return toolCardHtml(t, cat);
+        }).join('')}
+      </div>
+    `;
+  }
+}
+
+function toolCardHtml(tool, cat) {
+  return `
+    <a href="#${tool.id}" onclick="navigateTo('${tool.id}'); return false;"
+      class="group bg-white rounded-2xl border border-slate-200/90 p-5 hover:border-indigo-300 hover:shadow-xl hover:shadow-indigo-500/10 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
+      <div>
+        <div class="flex items-start justify-between gap-3 mb-3.5">
+          <div class="w-11 h-11 rounded-xl ${cat.iconBg} flex items-center justify-center group-hover:scale-110 transition-transform">
+            ${getToolIcon(cat.id)}
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${cat.badge}">${cat.name.replace(' Tools', '')}</span>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors mb-1.5">${tool.name}</h3>
+        <p class="text-sm text-slate-500 leading-relaxed">${tool.desc}</p>
+      </div>
+      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-indigo-600">
+        <span>Open Tool</span>
+        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </div>
+    </a>
+  `;
+}
+
+// ============================================================================
+// 5. TOOL WORKSPACE SHELL
+// ============================================================================
+function renderToolView(tool) {
+  const cat = CATEGORIES.find(c => c.id === tool.cat);
+  const related = TOOLS.filter(t => t.cat === tool.cat && t.id !== tool.id).slice(0, 3);
+  const main = document.getElementById('app-main');
+
+  main.innerHTML = `
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+      <!-- Breadcrumb & Back -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-500">
+          <a href="#home" onclick="navigateTo('home'); return false;" class="hover:text-blue-600 font-medium">Home</a>
+          <span>/</span>
+          <button onclick="jumpToCategory('${cat.id}')" class="hover:text-blue-600 font-medium">${cat.name}</button>
+          <span>/</span>
+          <span class="text-slate-900 font-semibold">${tool.name}</span>
+        </div>
+        <button onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-blue-600 bg-slate-100 hover:bg-slate-200/70 px-3 py-1.5 rounded-lg transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          All Tools
+        </button>
+      </div>
+
+      <!-- Tool Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl ${cat.iconBg} flex items-center justify-center shrink-0">
+            ${getToolIcon(cat.id)}
+          </div>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${tool.name}</h1>
+            <p class="text-sm text-slate-500">${tool.desc}</p>
+          </div>
+        </div>
+        <div class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full self-start sm:self-center shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          Processed locally in browser
+        </div>
+      </div>
+
+      <!-- Workspace Card -->
+      <div id="tool-workspace" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8">
+        <!-- Tool Interface Mounted Here -->
+      </div>
+
+      <!-- Related Tools -->
+      <div class="mt-12">
+        <h2 class="text-lg font-bold text-slate-900 mb-4">More ${cat.name}</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          ${related.map(r => toolCardHtml(r, cat)).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  const workspace = document.getElementById('tool-workspace');
+  const mountFn = TOOL_MOUNTS[tool.id];
+  if (mountFn) mountFn(workspace);
+}
+
+// Helper for reusable Drop Zone UI
+function dropZoneHtml(zoneId, inputId, accept, multiple, title, subtitle) {
+  return `
+    <div id="${zoneId}" class="border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-2xl p-8 sm:p-10 text-center cursor-pointer bg-slate-50/70 hover:bg-indigo-50/30 transition-all">
+      <input id="${inputId}" type="file" accept="${accept}" ${multiple ? 'multiple' : ''} class="hidden" />
+      <div class="w-14 h-14 rounded-2xl gradient-bg text-white flex items-center justify-center mx-auto mb-4 shadow-md shadow-indigo-500/20">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+      </div>
+      <p class="text-base font-bold text-slate-800 mb-1">${title}</p>
+      <p class="text-xs sm:text-sm text-slate-500">${subtitle}</p>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 6. TOOL IMPLEMENTATIONS
+// ============================================================================
+const TOOL_MOUNTS = {
+
+  // --------------------------------------------------------------------------
+  // PDF TOOL 1: WORD TO PDF
+  // --------------------------------------------------------------------------
+  'word-to-pdf': (ws) => {
+    ws.innerHTML = `
+      ${dropZoneHtml('w2p-drop', 'w2p-input', '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document', false, 'Click or drag & drop a Word (.docx) file', 'Supports .docx files • Converted privately in your browser')}
+      <div id="w2p-status" class="hidden mt-4 text-sm font-medium text-indigo-600 flex items-center gap-2"></div>
+      <div id="w2p-result" class="hidden mt-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div>
+            <div id="w2p-filename" class="font-bold text-slate-800 text-sm"></div>
+            <div class="text-xs text-slate-500">Preview ready — click below to export as A4 PDF</div>
+          </div>
+          <button id="w2p-download" class="px-5 py-2.5 rounded-xl gradient-bg text-white font-semibold text-sm shadow-md shadow-indigo-500/20 hover:opacity-95 transition-opacity">
+            Convert & Download PDF
+          </button>
+        </div>
+        <div class="border border-slate-200 rounded-2xl p-6 sm:p-8 bg-white max-h-[420px] overflow-y-auto shadow-inner">
+          <div id="w2p-preview" class="docx-preview text-sm"></div>
+        </div>
+      </div>
+    `;
+
+    let currentName = 'document.pdf';
+
+    setupDropZone('w2p-drop', 'w2p-input', async (files) => {
+      const file = files[0];
+      if (!file.name.toLowerCase().endsWith('.docx')) {
+        return showToast('Please select a valid .docx Word file.');
+      }
+      const status = document.getElementById('w2p-status');
+      const res = document.getElementById('w2p-result');
+      status.classList.remove('hidden');
+      status.textContent = 'Loading Word parser and rendering preview...';
+      res.classList.add('hidden');
+
+      try {
+        await loadScript(LIB_URLS.mammoth);
+        const arrayBuffer = await file.arrayBuffer();
+        const result = await window.mammoth.convertToHtml({ arrayBuffer });
+        document.getElementById('w2p-preview').innerHTML = result.value || '<p class="text-slate-400">Empty document.</p>';
+        currentName = file.name.replace(/\.docx$/i, '') + '.pdf';
+        document.getElementById('w2p-filename').textContent = file.name + ' (' + formatBytes(file.size) + ')';
+        status.classList.add('hidden');
+        res.classList.remove('hidden');
+      } catch (err) {
+        status.textContent = 'Error reading .docx file: ' + err.message;
+      }
+    });
+
+    document.getElementById('w2p-download').addEventListener('click', async () => {
+      const btn = document.getElementById('w2p-download');
+      btn.disabled = true;
+      btn.textContent = 'Generating PDF...';
+      try {
+        await loadScript(LIB_URLS.html2pdf);
+        const el = document.getElementById('w2p-preview');
+        const opt = {
+          margin: 12,
+          filename: currentName,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: { scale: 2, useCORS: true },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        await window.html2pdf().set(opt).from(el).save();
+        showToast('PDF downloaded!');
+      } catch (err) {
+        showToast('Failed to generate PDF: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Convert & Download PDF';
+      }
+    });
+  },
+
+  // --------------------------------------------------------------------------
+  // PDF TOOL 2: IMAGE TO PDF
+  // --------------------------------------------------------------------------
+  'image-to-pdf': (ws) => {
+    let items = [];
+    ws.innerHTML = `
+      ${dropZoneHtml('i2p-drop', 'i
